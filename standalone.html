@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northline IT — AI Consulting & Support Analytics</title>
+  <style>
+    :root {
+      --ink:#102033; --soft:#3d5168; --paper:#f4f1ea; --card:#fffdf8;
+      --line:#d9d2c5; --navy:#16324f; --teal:#1f7a6c; --gold:#c4a35a;
+      --shadow:0 18px 50px rgba(16,32,51,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Segoe UI",Georgia,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+    a{color:inherit;text-decoration:none}
+    button,input,textarea,select{font:inherit}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 28px;background:var(--navy);color:#f7f3ea;flex-wrap:wrap}
+    .brand span{display:block;font-size:12px;opacity:.75}
+    nav a{padding:8px 12px;border-radius:999px;opacity:.8}
+    nav a.on,nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+    .page{max-width:1180px;margin:0 auto;padding:28px}
+    .hero{display:grid;grid-template-columns:1.3fr .9fr;gap:24px}
+    .hero-copy{background:linear-gradient(160deg,var(--navy),#1f4d6e 70%,var(--teal));color:#f7f3ea;border-radius:28px;padding:36px}
+    .kicker{text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--gold);font-weight:700}
+    h1{line-height:1.15}
+    .card,.ticket,.stat,.rec,.ai{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .roles,.stack{display:grid;gap:12px}
+    .card{padding:18px;cursor:pointer}
+    .card:hover{border-color:var(--teal)}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .grid2{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}
+    .stat{padding:18px}.stat .n{font-size:32px;font-weight:700}.muted{color:var(--soft);font-size:13px}
+    .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+    .btn{border:0;border-radius:12px;padding:10px 14px;background:var(--teal);color:#fff;cursor:pointer;font-weight:650}
+    .btn.navy{background:var(--navy)}.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}
+    .ticket{padding:16px 18px;display:grid;gap:8px;margin-bottom:12px;cursor:pointer}
+    .row{display:flex;justify-content:space-between;gap:12px}
+    .badges{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:#ece6d8}
+    .open{background:#dbeafe;color:#1d4ed8}.in_progress{background:#fef3c7;color:#92400e}
+    .waiting{background:#ede9fe;color:#5b21b6}.resolved{background:#dcfce7;color:#166534}
+    .low{background:#e5e7eb}.medium{background:#ffedd5;color:#9a3412}.high{background:#fee2e2;color:#991b1b}
+    .critical{background:#7f1d1d;color:#fff}
+    .panel{padding:20px}
+    .form{display:grid;gap:12px}
+    label{display:grid;gap:6px;font-size:14px;font-weight:650}
+    input,textarea,select.field{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff}
+    textarea{min-height:130px}
+    .ai{background:#102033;color:#f7f3ea;padding:20px}
+    .bar{display:grid;grid-template-columns:110px 1fr 28px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+    .bar i{display:block;height:10px;background:#ece6d8;border-radius:99px;overflow:hidden}
+    .bar i b{display:block;height:100%;background:var(--teal)}
+    .conf{height:8px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+    .conf>span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#2a9b8a)}
+    .comment{border-left:3px solid var(--gold);padding:8px 12px;background:#faf7f0;border-radius:0 12px 12px 0;margin:8px 0}
+    .hidden{display:none}
+    @media(max-width:900px){.hero,.grid3,.grid2{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><strong>Northline IT</strong><span>AI-Powered IT Consulting &amp; Support Analytics</span></div>
+    <nav id="nav"></nav>
+    <div>
+      <select id="role" aria-label="Switch role">
+        <option value="employee">Employee</option>
+        <option value="support">Support staff</option>
+        <option value="manager">Manager</option>
+      </select>
+      <button class="btn ghost" id="reset" style="margin-left:8px;color:#f7f3ea;border-color:rgba(255,255,255,.25)">Reset demo</button>
+    </div>
+  </header>
+  <main class="page" id="app"></main>
+  <script>
+    const USERS = [
+      {id:"u-emp-1",name:"Priya Shah",role:"employee",dept:"Finance"},
+      {id:"u-emp-2",name:"Marcus Lee",role:"employee",dept:"Sales"},
+      {id:"u-emp-3",name:"Elena Rossi",role:"employee",dept:"Operations"},
+      {id:"u-sup-1",name:"Jordan Hale",role:"support",dept:"IT Support"},
+      {id:"u-sup-2",name:"Samira Khan",role:"support",dept:"IT Support"},
+      {id:"u-mgr-1",name:"Alex Rivera",role:"manager",dept:"IT Leadership"}
+    ];
+    const RULES = [
+      {kw:["vpn","tunnel","remote"],cat:"Network",pri:"high",sum:"VPN client or gateway failure is blocking remote access.",cause:"Stale VPN profile, expired certificate, or overloaded concentrator.",mins:35,conf:.86,steps:["Confirm approved VPN profile.","Reset client and reconnect with MFA.","Check concentrator capacity and certs.","Offer split-tunnel for critical apps."]},
+      {kw:["wifi","wi-fi","wireless","internet","offline"],cat:"Network",pri:"high",sum:"Local network connectivity issue.",cause:"AP congestion, wrong VLAN, or failed DHCP lease.",mins:25,conf:.8,steps:["Forget SSID and reconnect.","Test wired access.","Inspect nearby AP health.","Renew DHCP and VLAN."]},
+      {kw:["password","locked","mfa","2fa","login","sso"],cat:"Access",pri:"high",sum:"Identity / MFA lockout.",cause:"Failed sign-ins or stale MFA enrollment.",mins:20,conf:.9,steps:["Verify identity.","Unlock directory and reset MFA.","Re-enroll primary device.","Check impossible-travel alerts."]},
+      {kw:["outlook","email","mailbox","exchange"],cat:"Email",pri:"medium",sum:"Mailbox delivery or Outlook profile problem.",cause:"Corrupt profile, quota, or transport rule.",mins:30,conf:.78,steps:["Check quota and traces.","Repair Outlook profile.","Confirm Autodiscover.","Review quarantine if spam."]},
+      {kw:["printer","print","toner","spooler"],cat:"Printer",pri:"low",sum:"Print queue or device issue.",cause:"Stuck spooler, wrong driver, or device offline.",mins:18,conf:.84,steps:["Clear queues.","Restart Print Spooler.","Reinstall driver.","Dispatch facilities if jammed."]},
+      {kw:["laptop","slow","overheat","battery","bsod","crash","boot"],cat:"Hardware",pri:"medium",sum:"Endpoint performance or hardware fault.",cause:"Disk pressure, thermal throttling, or failing SSD.",mins:45,conf:.74,steps:["Collect crash history.","Check disk health.","Update firmware.","Issue loaner if SMART fails."]},
+      {kw:["teams","zoom","install","license","software","app crash"],cat:"Software",pri:"medium",sum:"Application install or crash issue.",cause:"MDM assignment missing or license pool exhausted.",mins:28,conf:.76,steps:["Confirm MDM assignment.","Check licenses.","Repair install.","Escalate with crash dump."]},
+      {kw:["phish","malware","ransomware","suspicious","virus","clicked"],cat:"Security",pri:"critical",sum:"Potential security incident — contain first.",cause:"User interaction with a malicious message.",mins:60,conf:.92,steps:["Isolate endpoint.","Reset credentials.","Collect headers/hash.","Wait for IR clearance."]}
+    ];
+    const FALLBACK = {cat:"Software",pri:"medium",sum:"General IT disruption — structured intake first.",cause:"Not enough signal; treat as standard L1.",mins:40,conf:.42,steps:["Screenshare and reproduce.","Capture error text and asset tag.","Search similar tickets.","Escalate after 30 minutes."]};
+
+    function diagnose(title, desc) {
+      const text = (title + " " + desc).toLowerCase();
+      let best = null, hits = 0;
+      for (const r of RULES) {
+        const h = r.kw.filter(k => text.includes(k)).length;
+        if (h && h >= hits) { best = r; hits = h; }
+      }
+      const r = best || FALLBACK;
+      return {...r, confidence: Math.min(0.97, r.conf + hits * 0.03)};
+    }
+
+    function seed() {
+      const rows = [
+        ["TCK-1042","VPN drops every 10 minutes from home office","Can't stay on the corporate VPN. Tunnel dies and Outlook goes offline.","u-emp-1",null,"open","2026-08-19T08:12:00.000Z"],
+        ["TCK-1038","Locked out of SSO after MFA prompt loop","Azure AD sign-in keeps asking for MFA then says too many attempts.","u-emp-2","u-sup-1","in_progress","2026-08-18T15:40:00.000Z"],
+        ["TCK-1031","Outlook not receiving customer mail","Inbound messages from clients bounce. Quota looks OK.","u-emp-3","u-sup-2","waiting","2026-08-17T11:20:00.000Z"],
+        ["TCK-1024","Floor 4 printer jams on every duplex job","Marketing print queue. Paper jam on duplex.","u-emp-2",null,"open","2026-08-16T09:05:00.000Z"],
+        ["TCK-1019","Laptop overheats and becomes unusably slow","Fans scream after 20 minutes. Excel models freeze.","u-emp-1","u-sup-2","in_progress","2026-08-15T13:50:00.000Z"],
+        ["TCK-1012","Clicked a suspicious invoice link in email","Browser opened a login page that felt off.","u-emp-3","u-sup-1","in_progress","2026-08-19T06:30:00.000Z"],
+        ["TCK-1007","Teams install failed via Company Portal","Intune shows failed. App crashes on launch.","u-emp-2","u-sup-2","resolved","2026-08-12T10:00:00.000Z"],
+        ["TCK-1001","Wi-Fi drops in the east wing conference rooms","Wireless drops during hybrid meetings.","u-emp-3","u-sup-1","resolved","2026-08-08T14:15:00.000Z"]
+      ];
+      return rows.map(([id,title,description,requesterId,assigneeId,status,createdAt]) => {
+        const d = diagnose(title, description);
+        return {id,title,description,requesterId,assigneeId,status,createdAt,updatedAt:createdAt,category:d.cat,priority:d.pri,diagnosis:d,comments:[]};
+      });
+    }
+
+    const KEY = "northline-standalone-v1";
+    function defaultState() {
+      return {role:"employee", view:"home", ticketId:null, tickets:seed()};
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.tickets)) return defaultState();
+        parsed.tickets = parsed.tickets.map((t) => ({
+          ...t,
+          comments: Array.isArray(t.comments) ? t.comments : [],
+          diagnosis: t.diagnosis || diagnose(t.title || "", t.description || "")
+        }));
+        return parsed;
+      } catch {
+        return defaultState();
+      }
+    }
+    const state = loadState();
+    const $ = (id) => document.getElementById(id);
+    const user = () => USERS.find(u => u.role === state.role);
+    const byId = (id) => USERS.find(u => u.id === id);
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const go = (view, ticketId=null) => { state.view = view; state.ticketId = ticketId; save(); render(); };
+    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+    function badge(kind, label){ return `<span class="badge ${kind}">${esc(label)}</span>`; }
+    function ticketList(list){
+      if (!list.length) return `<p class="muted">No tickets in this view.</p>`;
+      return list.map(t => `
+        <div class="ticket" data-open="${t.id}">
+          <div class="row"><strong>${esc(t.title)}</strong><span class="muted">${esc(t.id)}</span></div>
+          <p class="muted">${esc(t.description.slice(0,140))}</p>
+          <div class="badges">${badge(t.status,t.status.replace("_"," "))}${badge(t.priority,t.priority)}<span class="badge">${esc(t.category)}</span></div>
+        </div>`).join("");
+    }
+    function aiBox(d, extra=""){
+      if (!d) return `<aside class="ai"><h2>Start typing to diagnose</h2><p>Matches symptoms to consulting runbooks.</p></aside>`;
+      return `<aside class="ai">
+        <div class="kicker">AI diagnosis</div>
+        <h2>${esc(d.sum)}</h2>
+        <p>${esc(d.cause)} · ${esc(d.cat)} · ~${d.mins} min</p>
+        <div class="conf"><span style="width:${Math.round(d.confidence*100)}%"></span></div>
+        <ol>${d.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+        ${extra}
+      </aside>`;
+    }
+
+    function analytics(){
+      const t = state.tickets;
+      const open = t.filter(x=>x.status==="open").length;
+      const flight = t.filter(x=>x.status==="in_progress"||x.status==="waiting").length;
+      const avg = t.length ? t.reduce((s,x)=>s+(x.diagnosis?.confidence||0),0)/t.length : 0;
+      const cats = {}; const pris = {critical:0,high:0,medium:0,low:0};
+      t.forEach(x=>{cats[x.category]=(cats[x.category]||0)+1; pris[x.priority]++;});
+      const recs = [];
+      const net = t.filter(x=>x.category==="Network"&&x.status!=="resolved");
+      if (net.length>=2) recs.push(["Run a VPN / wireless capacity review", net.length+" open network tickets look like shared infrastructure.","Cut repeat remote-access downtime.","Medium"]);
+      if (t.some(x=>x.category==="Access")) recs.push(["Offer self-service MFA recovery","Identity lockouts consume live support time.","Deflect L1 MFA tickets.","Low"]);
+      const crit = t.filter(x=>x.priority==="critical"&&x.status!=="resolved").length;
+      if (crit) recs.push(["Stand up same-day security triage", crit+" critical ticket(s) still open.","Faster containment.","Low"]);
+      const una = t.filter(x=>!x.assigneeId&&x.status!=="resolved");
+      if (una.length>=2) recs.push(["Add a floating L1 in peak hours", una.length+" tickets have no owner.","Shorter time-to-first-response.","High"]);
+      if (!recs.length) recs.push(["Keep the knowledge base current","Volume is balanced.","Higher diagnosis quality.","Low"]);
+      return {open,flight,avg,cats,pris,recs};
+    }
+
+    function render(){
+      $("role").value = state.role;
+      const links = [
+        ["home","Overview",true],
+        ["mine","My tickets",state.role==="employee"],
+        ["new","Report a problem",state.role==="employee"],
+        ["queue","Support queue",state.role==="support"],
+        ["analytics","Analytics",state.role==="manager"]
+      ].filter(l=>l[2]);
+      $("nav").innerHTML = links.map(l=>`<a href="#" data-go="${l[0]}" class="${state.view===l[0]?"on":""}">${l[1]}</a>`).join("");
+
+      const me = user();
+      let html = "";
+      if (state.view==="home") {
+        html = `<section class="hero">
+          <div class="hero-copy">
+            <div class="kicker">Northline consulting</div>
+            <h1>AI-Powered IT Consulting &amp; Support Analytics Platform</h1>
+            <p>Employees report problems. AI diagnoses them. Support manages tickets. Managers get analytics and investment recommendations.</p>
+            <p class="muted" style="color:rgba(247,243,234,.7)">Signed in as ${esc(me.name)} · ${esc(me.dept)}</p>
+          </div>
+          <div class="roles">
+            <div class="card" data-role="employee"><div class="kicker">Employees</div><h3>Report an IT problem</h3><p class="muted">Open a ticket and receive an instant diagnosis.</p></div>
+            <div class="card" data-role="support"><div class="kicker">Support staff</div><h3>Manage the queue</h3><p class="muted">Assign owners, update status, follow runbooks.</p></div>
+            <div class="card" data-role="manager"><div class="kicker">Managers</div><h3>Analytics &amp; recommendations</h3><p class="muted">See load and where to invest.</p></div>
+          </div>
+        </section>`;
+      }
+      if (state.view==="mine") {
+        const mine = state.tickets.filter(t=>t.requesterId===me.id);
+        html = `<div class="toolbar"><div><div class="kicker">Employee workspace</div><h1>My tickets</h1></div><button class="btn" data-go="new">Report a problem</button></div>${ticketList(mine)}`;
+      }
+      if (state.view==="new") {
+        html = `<div class="grid2">
+          <div class="card panel" style="cursor:default">
+            <div class="kicker">New report</div><h1>What is going wrong?</h1>
+            <form class="form" id="create">
+              <label>Title<input id="title" required placeholder="VPN drops every 10 minutes"></label>
+              <label>Details<textarea id="desc" required placeholder="When it started, errors, who else is affected…"></textarea></label>
+              <button class="btn">Submit &amp; diagnose</button>
+            </form>
+          </div>
+          <div id="live">${aiBox(null)}</div>
+        </div>`;
+      }
+      if (state.view==="queue") {
+        const q = state.tickets.filter(t=>t.status!=="resolved");
+        html = `<div class="toolbar"><div><div class="kicker">Support workspace</div><h1>Ticket queue</h1></div><span class="muted">${q.filter(t=>!t.assigneeId).length} unassigned</span></div>
+        <div class="grid3" style="margin-bottom:20px">
+          <div class="stat"><div class="n">${q.length}</div><div class="muted">Active</div></div>
+          <div class="stat"><div class="n">${q.filter(t=>!t.assigneeId).length}</div><div class="muted">Need an owner</div></div>
+          <div class="stat"><div class="n">${state.tickets.filter(t=>t.priority==="critical").length}</div><div class="muted">Critical</div></div>
+        </div>${ticketList(q)}`;
+      }
+      if (state.view==="analytics") {
+        const a = analytics();
+        const maxC = Math.max(1,...Object.values(a.cats));
+        const maxP = Math.max(1,...Object.values(a.pris));
+        html = `<div class="kicker">Manager workspace</div><h1>Analytics &amp; recommendations</h1>
+        <div class="grid3" style="margin:20px 0">
+          <div class="stat"><div class="n">${a.open}</div><div class="muted">Open</div></div>
+          <div class="stat"><div class="n">${a.flight}</div><div class="muted">In flight</div></div>
+          <div class="stat"><div class="n">${Math.round(a.avg*100)}%</div><div class="muted">Avg AI confidence</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card panel" style="cursor:default">
+            <h2>Volume by category</h2>
+            ${Object.entries(a.cats).map(([n,c])=>`<div class="bar"><span>${esc(n)}</span><i><b style="width:${c/maxC*100}%"></b></i><span>${c}</span></div>`).join("")}
+            <h2>Priority mix</h2>
+            ${Object.entries(a.pris).map(([n,c])=>`<div class="bar"><span>${n}</span><i><b style="width:${c/maxP*100}%;background:#16324f"></b></i><span>${c}</span></div>`).join("")}
+          </div>
+          <div class="stack">${a.recs.map(r=>`<article class="rec panel"><div class="kicker">${r[3]} effort</div><h3>${esc(r[0])}</h3><p class="muted">${esc(r[1])}</p><p><strong>Impact:</strong> ${esc(r[2])}</p></article>`).join("")}</div>
+        </div>
+        <div class="card panel" style="cursor:default;margin-top:16px"><h2>All tickets</h2>${ticketList(state.tickets)}</div>`;
+      }
+      if (state.view==="detail") {
+        const t = state.tickets.find(x=>x.id===state.ticketId);
+        if (!t) html = `<p>Ticket not found.</p>`;
+        else {
+          const d = t.diagnosis;
+          const supportOpts = USERS.filter(u=>u.role==="support").map(u=>`<option value="${u.id}" ${t.assigneeId===u.id?"selected":""}>${esc(u.name)}</option>`).join("");
+          html = `<div class="toolbar"><div><div class="kicker">${esc(t.id)}</div><h1>${esc(t.title)}</h1><p class="muted">${esc(byId(t.requesterId)?.name||"")} · ${new Date(t.createdAt).toLocaleString()}</p></div>
+            <div class="badges">${badge(t.status,t.status.replace("_"," "))}${badge(t.priority,t.priority)}<span class="badge">${esc(t.category)}</span></div></div>
+            <div class="grid2">
+              <div class="stack">
+                <div class="card panel" style="cursor:default"><h2>Report</h2><p>${esc(t.description)}</p><p class="muted">Owner: ${esc(byId(t.assigneeId)?.name||"Unassigned")}</p></div>
+                ${state.role==="support"?`<div class="card panel" style="cursor:default"><h2>Manage ticket</h2>
+                  <div class="form">
+                    <label>Status<select class="field" id="st">${["open","in_progress","waiting","resolved"].map(s=>`<option ${t.status===s?"selected":""} value="${s}">${s.replace("_"," ")}</option>`).join("")}</select></label>
+                    <label>Priority<select class="field" id="pr">${["low","medium","high","critical"].map(s=>`<option ${t.priority===s?"selected":""} value="${s}">${s}</option>`).join("")}</select></label>
+                    <label>Assignee<select class="field" id="as"><option value="">Unassigned</option>${supportOpts}</select></label>
+                    <button class="btn navy" id="mine">Assign to me</button>
+                  </div></div>`:""}
+                <div class="card panel" style="cursor:default"><h2>Discussion</h2>
+                  ${(t.comments||[]).map(c=>`<div class="comment"><strong>${esc(byId(c.authorId)?.name||"")}</strong><div class="muted">${new Date(c.createdAt).toLocaleString()}</div><p>${esc(c.body)}</p></div>`).join("")||`<p class="muted">No comments yet.</p>`}
+                  <form class="form" id="cmt" style="margin-top:12px"><textarea id="cbody" placeholder="Add an update…"></textarea><button class="btn ghost">Post comment</button></form>
+                </div>
+              </div>
+              ${aiBox(d, `<button class="btn" id="rediag" style="margin-top:16px">Re-run diagnosis</button>`)}
+            </div>`;
+        }
+      }
+      $("app").innerHTML = html;
+      bind();
+    }
+
+    function bind(){
+      document.querySelectorAll("[data-go]").forEach(el => el.onclick = (e)=>{e.preventDefault(); go(el.dataset.go);});
+      document.querySelectorAll("[data-open]").forEach(el => el.onclick = ()=> go("detail", el.dataset.open));
+      document.querySelectorAll("[data-role]").forEach(el => el.onclick = ()=>{
+        state.role = el.dataset.role;
+        go(el.dataset.role==="employee"?"mine":el.dataset.role==="support"?"queue":"analytics");
+      });
+      const title = $("title"), desc = $("desc"), live = $("live");
+      if (title && desc && live) {
+        const upd = ()=> live.innerHTML = aiBox((title.value||desc.value)?diagnose(title.value,desc.value):null);
+        title.oninput = desc.oninput = upd;
+        $("create").onsubmit = (e)=>{
+          e.preventDefault();
+          const d = diagnose(title.value, desc.value);
+          const ticket = {id:"TCK-"+(1000+Math.floor(Math.random()*9000)),title:title.value.trim(),description:desc.value.trim(),requesterId:user().id,assigneeId:null,status:"open",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),category:d.cat,priority:d.pri,diagnosis:d,comments:[]};
+          state.tickets.unshift(ticket); go("detail", ticket.id);
+        };
+      }
+      const t = state.tickets.find(x=>x.id===state.ticketId);
+      if (t && state.view==="detail") {
+        const st=$("st"), pr=$("pr"), as=$("as");
+        if (st) st.onchange = ()=>{ t.status=st.value; save(); render(); };
+        if (pr) pr.onchange = ()=>{ t.priority=pr.value; save(); render(); };
+        if (as) as.onchange = ()=>{ t.assigneeId=as.value||null; save(); render(); };
+        const mine=$("mine"); if (mine) mine.onclick = ()=>{ t.assigneeId=user().id; save(); render(); };
+        const re=$("rediag"); if (re) re.onclick = ()=>{ t.diagnosis=diagnose(t.title,t.description); t.category=t.diagnosis.cat; save(); render(); };
+        const cmt=$("cmt"); if (cmt) cmt.onsubmit = (e)=>{ e.preventDefault(); const body=$("cbody").value.trim(); if(!body) return; t.comments = t.comments || []; t.comments.push({id:"c"+Date.now(),authorId:user().id,body,createdAt:new Date().toISOString()}); save(); render(); };
+      }
+    }
+
+    $("role").onchange = () => {
+      state.role = $("role").value;
+      go(state.role==="employee"?"mine":state.role==="support"?"queue":"analytics");
+    };
+    $("reset").onclick = () => {
+      localStorage.removeItem(KEY);
+      state.role = "employee";
+      state.view = "home";
+      state.ticketId = null;
+      state.tickets = seed();
+      save();
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>
