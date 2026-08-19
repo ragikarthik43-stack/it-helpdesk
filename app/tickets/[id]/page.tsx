@@ -36,11 +36,15 @@ export default function TicketDetailPage() {
   }
 
   const d = ticket.diagnosis;
+  const confidencePct = d
+    ? Math.min(100, Math.max(0, Math.round(d.confidence * 100)))
+    : 0;
 
   function onComment(e: FormEvent) {
     e.preventDefault();
-    if (!note.trim()) return;
-    addComment(ticket.id, note);
+    const trimmed = note.trim();
+    if (!trimmed) return;
+    addComment(ticket.id, trimmed);
     setNote("");
   }
 
@@ -150,7 +154,7 @@ export default function TicketDetailPage() {
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Add an update…"
               />
-              <button className="btn ghost" type="submit">
+              <button className="btn ghost" type="submit" disabled={!note.trim()}>
                 Post comment
               </button>
             </form>
@@ -164,15 +168,15 @@ export default function TicketDetailPage() {
               <h2>{d.summary}</h2>
               <p>{d.likelyCause}</p>
               <div className="confidence">
-                <span style={{ width: `${Math.round(d.confidence * 100)}%` }} />
+                <span style={{ width: `${confidencePct}%` }} />
               </div>
               <p className="muted" style={{ color: "rgba(247,243,234,0.7)" }}>
-                {Math.round(d.confidence * 100)}% confidence · suggested {d.suggestedPriority} · ~
+                {confidencePct}% confidence · suggested {d.suggestedPriority} · ~
                 {d.estimatedMinutes} min
               </p>
               <ol>
-                {d.steps.map((s) => (
-                  <li key={s}>{s}</li>
+                {d.steps.map((s, i) => (
+                  <li key={i}>{s}</li>
                 ))}
               </ol>
               <button
@@ -185,7 +189,17 @@ export default function TicketDetailPage() {
               </button>
             </>
           ) : (
-            <p>No diagnosis yet.</p>
+            <>
+              <p>No diagnosis yet.</p>
+              <button
+                className="btn"
+                type="button"
+                style={{ marginTop: 16 }}
+                onClick={() => rediagnose(ticket.id)}
+              >
+                Run diagnosis
+              </button>
+            </>
           )}
         </aside>
       </div>
