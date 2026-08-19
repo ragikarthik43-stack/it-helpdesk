@@ -14,26 +14,31 @@ export default function TicketDetailPage() {
   const ticketId = decodeURIComponent(
     Array.isArray(params.id) ? params.id[0] ?? "" : params.id ?? ""
   );
-  const ticket = tickets.find((t) => t.id === ticketId);
+
+  const foundTicket = tickets.find((t) => t.id === ticketId);
   const [note, setNote] = useState("");
 
   const requester = useMemo(
-    () => (ticket ? userById(users, ticket.requesterId) : null),
-    [ticket, users]
+    () => (foundTicket ? userById(users, foundTicket.requesterId) : null),
+    [foundTicket, users]
   );
   const assignee = useMemo(
-    () => (ticket ? userById(users, ticket.assigneeId) : null),
-    [ticket, users]
+    () => (foundTicket ? userById(users, foundTicket.assigneeId) : null),
+    [foundTicket, users]
   );
   const supportUsers = users.filter((u) => u.role === "support");
 
-  if (!ticket) {
+  if (!foundTicket) {
     return (
       <AppShell>
         <p>Ticket not found.</p>
       </AppShell>
     );
   }
+
+  // Rebound after the guard: TS infers `Ticket` (not `Ticket | undefined`) here,
+  // and that type carries into closures below, unlike the narrowing on `foundTicket`.
+  const ticket = foundTicket;
 
   const d = ticket.diagnosis;
   const confidencePct = d
